@@ -163,7 +163,8 @@
       say(T.sending, true);
       fetch(endpointMeta.content, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        // text/plain = 'simple request': geen CORS-preflight (OPTIONS) nodig. De Function leest de body als JSON.
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
         body: JSON.stringify(payload)
       }).then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
