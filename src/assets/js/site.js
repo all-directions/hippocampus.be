@@ -147,7 +147,7 @@
       var data = new FormData(form);
       if (!data.get('cf-turnstile-response')) { say(T.captcha); return; }
       var payload = {
-        site: location.hostname.replace(/^www\./, ''),
+        site: (document.querySelector('meta[name="contactform-site"]') || {}).content || location.hostname.replace(/^www\./, ''),
         lang: LANG,
         page: location.pathname,
         turnstileToken: data.get('cf-turnstile-response'),

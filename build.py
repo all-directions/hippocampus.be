@@ -186,7 +186,8 @@ def page(lang, key, title, desc, body, robots=None, canonical=True):
         robots='<meta name="robots" content="%s" />\n' % robots if robots else "",
         ogurl='<meta property="og:url" content="%s%s" />\n' % (BASE, url) if url else "",
         locale={"nl": "nl_BE", "en": "en_GB", "de": "de_DE"}[lang],
-        endpoint=('<meta name="contactform-endpoint" content="%s" />\n' % esc(CONFIG["contactForm"]["endpoint"])) if contact else "",
+        endpoint=('<meta name="contactform-endpoint" content="%s" />\n<meta name="contactform-site" content="%s" />\n'
+                  % (esc(CONFIG["contactForm"]["endpoint"]), esc(re.sub(r"^https?://(www\.)?", "", BASE)))) if contact else "",
         header=header(lang, key or "home"), body=body, footer=partial("footer-%s.html" % lang),
         popups=popups(body, lang), turnstile=turnstile)
 
