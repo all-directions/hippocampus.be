@@ -70,7 +70,7 @@ Cloudflare Turnstile vervangt de oude controlevraag ("vul het jaartal in"). De `
 
 ## Publiceren
 
-1. Static Web App `stapp-hippocampusbe-prod` (Free) in `rg-web-prod-weu`, bron *Other*.
+1. Static Web App `stapp-hippocampusbe-prod` (Free) in `rg-web-prod-weu`, bron *Other*. Testadres: https://calm-forest-0f7745503.4.azurestaticapps.net
 2. Deploymenttoken in het GitHub-secret `AZURE_STATIC_WEB_APPS_API_TOKEN`.
 3. Push naar `main` → workflow `.github/workflows/azure-static-web-apps.yml` bouwt `site/` en publiceert.
 4. Zolang `"noindex": true` in `config.json` staat, stuurt de site `X-Robots-Tag: noindex`. Zet het op
