@@ -3,6 +3,6 @@
   "noindex": true,
   "contactForm": {
     "endpoint": "https://func-contactform-prod-weu-chbta2hmaze4ddad.westeurope-01.azurewebsites.net/api/contact",
-    "turnstileSiteKey": "1x00000000000000000000AA"
+    "turnstileSiteKey": "0x4AAAAAAGV9CalKHdp3tjV_"
   }
 }

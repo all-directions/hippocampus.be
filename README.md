@@ -66,7 +66,7 @@ Oude URL's blijven werken: `/E/…` en `/D/…` geven een 301 naar `/en/…` en 
 Het formulier post (JSON, via `site.js`) naar de Function uit `config.json` → `contactForm.endpoint`.
 Het ontvangstadres staat **in de Function** (`Sites__hippocampus_be__To`), niet in het formulier.
 Cloudflare Turnstile vervangt de oude controlevraag ("vul het jaartal in"). De `turnstileSiteKey` in
-`config.json` is nu de **testsleutel** van Cloudflare: vervang ze door de echte site key voor het live gaat.
+`config.json` is de site key van de widget *Webformulieren All Directions* (gedeeld met de andere sites).
 
 ## Publiceren
 
