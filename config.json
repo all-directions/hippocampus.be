@@ -1,0 +1,8 @@
+{
+  "baseUrl": "https://www.hippocampus.be",
+  "noindex": true,
+  "contactForm": {
+    "endpoint": "https://func-contactform-prod-weu.azurewebsites.net/api/contact",
+    "turnstileSiteKey": "1x00000000000000000000AA"
+  }
+}
