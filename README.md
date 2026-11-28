@@ -34,6 +34,22 @@ Het Turnstile-vakje laadt lokaal wel, maar verzenden lukt alleen vanaf een toege
 ### Veelvoorkomende wijzigingen
 
 - **Nieuw seizoensmenu:** `content/nl/popups/seizoensmenu.html` (EN: `seasonal.html`, DE: `saison.html`).
+  De menu-popups gebruiken een vaste opmaak; pas alleen de tekst aan, geen stijlen of harde spaties:
+
+  ```html
+  <div class="hp-menu">
+  <h1>Herfstsymphonie 2026</h1>
+  <p class="hp-menu-intro">Korte omschrijving (optioneel)</p>
+  <p class="hp-menu-note">Opmerking, bv. enkel op vrijdag (optioneel)</p>
+  <ol class="hp-courses">                          <!-- gangen, met ~ ertussen -->
+  <li>Eerste regel<br />Tweede regel</li>
+  <li class="hp-course-extra">Extra gerecht <span class="hp-extra-price">€ 18</span></li>
+  </ol>
+  <ul class="hp-prices">                           <!-- naam ...... prijs; voor à la carte: class="hp-prices hp-carte" -->
+  <li><span>Menu (exclusief wijnen)</span><span>€ 88</span></li>
+  </ul>
+  </div>
+  ```
 - **Kerst-/Sylvester-/Valentijnmenu (pdf):** zet de pdf en de miniatuur (`…_150.jpg`) in `static/UserFiles/File/PDF/`
   en pas het blok `<!-- speciale menu's -->` aan in `content/<taal>/home.html` en `restaurant.html`.
 - **Een menu tonen of verbergen:** in `content/<taal>/restaurant.html` staat bij elke tegel
@@ -92,3 +108,6 @@ Cloudflare Turnstile vervangt de oude controlevraag ("vul het jaartal in"). De `
 - De verborgen melding over oudejaar 2021 uit de template is weg.
 - **Fotogalerij** zonder masonry-animatie: een gewoon raster met filter en lightbox.
 - Security headers via `staticwebapp.config.json`: CSP, HSTS, X-Frame-Options en nosniff.
+- **Pagina-effecten** (preloader, inschuivende elementen met class `wow`, Winona-knoppen, naar-boven-knop) zitten in
+  `site.js`, zonder jQuery. Op gsm en bij "beweging beperken" in het besturingssysteem zijn de animaties uit.
+- CSS- en JS-links krijgen een versie-hash (`?v=…`), zodat bezoekers na een wijziging meteen de nieuwe versie zien.
