@@ -27,9 +27,12 @@ PAGES = {
     "contact":    {"nl": ("contact", "/contact/"), "en": ("contact", "/en/contact/"), "de": ("contact", "/de/contact/")},
     "confirm":    {"nl": ("contact-bevestiging", "/contact/bevestiging/"), "en": ("contact-confirmation", "/en/contact/confirmation/"),
                    "de": ("contact-confirmation", "/de/contact/confirmation/")},
+    "reserve":    {"nl": ("reserveren", "/reserveren/"), "en": ("reservation", "/en/reservation/"), "de": ("reservierung", "/de/reservierung/")},
+    "reserve-ok": {"nl": ("reserveren-bevestiging", "/reserveren/bevestiging/"), "en": ("reservation-confirmation", "/en/reservation/confirmation/"),
+                   "de": ("reservierung-bestaetigung", "/de/reservierung/bestaetigung/")},
 }
 GALLERY = {"home": "main", "yacht": "boat"}         # welke galerij onder de pagina komt
-NOINDEX = {"confirm"}                                # bevestigingspagina's niet in Google
+NOINDEX = {"confirm", "reserve-ok"}                                # bevestigingspagina's niet in Google
 LANGS = ("nl", "en", "de")
 HREFLANG = {"nl": "nl-BE", "en": "en", "de": "de"}
 FLAGS = {"nl": "/images/Hippocampus/v1/Belgium23_15.gif", "en": "/images/Hippocampus/v1/UK23_15.gif",
@@ -150,7 +153,11 @@ def page(lang, key, title, desc, body, robots=None, canonical=True):
         alt = "".join('<link rel="alternate" hreflang="%s" href="%s%s" />\n' % (HREFLANG[l], BASE, PAGES[key][l][1]) for l in LANGS)
         alt += '<link rel="alternate" hreflang="x-default" href="%s%s" />\n' % (BASE, PAGES[key]["nl"][1])
         alt = '<link rel="canonical" href="%s%s" />\n' % (BASE, url) + alt
-    contact = "js-contactform" in body
+    contact = "js-contactform" in body or "js-reservationform" in body
+    if "js-reservationform" in body:
+        rules = {k: v for k, v in CONFIG["reservations"].items() if not k.startswith("_")}
+        body = body.replace('<form class="js-reservationform"',
+                            '<form class="js-reservationform" data-rules="%s"' % esc(json.dumps(rules, separators=(",", ":"))), 1)
     turnstile = ""
     if contact:
         body = body.replace('<div class="cf-turnstile"', '<div class="cf-turnstile" data-sitekey="%s"' % esc(CONFIG["contactForm"]["turnstileSiteKey"]))

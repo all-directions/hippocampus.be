@@ -92,3 +92,18 @@ html.hp-wow .wow:not(.animated) { visibility: hidden; }
   .hp-menu h1 { font-size: 24px; }
   .hp-prices li span:first-child::after { display: none; }
 }
+
+/* Reservatieformulier */
+.hp-res-notice { border-left: 3px solid #c19b76; background: #fff; padding: 16px 20px; margin: 30px 0; text-align: left; }
+.hp-res-notice p { margin: 0; }
+.hp-res-notice p + p { margin-top: 8px; }
+.hp-res-type { border: 0; padding: 0; margin: 0 0 10px; display: flex; flex-wrap: wrap; gap: 8px 28px; }
+.hp-res-type legend { width: 100%; margin-bottom: 6px; }
+.hp-res-type label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; margin: 0; }
+.hp-res-type input { accent-color: #c19b76; width: 18px; height: 18px; }
+.js-reservationform select.form-input { appearance: auto; cursor: pointer; }
+.js-reservationform input[type="date"].form-input { min-height: 50px; }
+.js-group-only[hidden] { display: none !important; }
+.hp-res-privacy { font-size: 13px; color: #74757f; margin-top: 14px; }
+.hp-res-sep { height: 1px; background: #e1e1e6; margin: 18px 15px 4px; padding: 0; max-width: calc(100% - 30px); }
+.js-reservationform .form-label-outside { white-space: nowrap; max-width: none; }

@@ -4,5 +4,49 @@
   "contactForm": {
     "endpoint": "https://func-contactform-prod-weu-chbta2hmaze4ddad.westeurope-01.azurewebsites.net/api/contact",
     "turnstileSiteKey": "0x4AAAAAAGV9CalKHdp3tjV_"
+  },
+  "reservations": {
+    "_uitleg": "Dagen: 0=zondag, 1=maandag ... 6=zaterdag. Uren per half uur van 'from' tot en met 'to'. Datums als JJJJ-MM-DD.",
+    "maxMonthsAhead": 3,
+    "restaurant": {
+      "days": [
+        4,
+        5,
+        6
+      ],
+      "times": {
+        "from": "18:30",
+        "to": "20:30"
+      },
+      "persons": {
+        "min": 2,
+        "max": 10
+      }
+    },
+    "group": {
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "lunch": {
+        "from": "12:00",
+        "to": "12:00"
+      },
+      "dinner": {
+        "from": "18:30",
+        "to": "20:30"
+      },
+      "persons": {
+        "min": 10,
+        "max": 60
+      }
+    },
+    "closed": [],
+    "extraOpen": []
   }
 }

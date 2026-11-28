@@ -1,0 +1,88 @@
+<!--
+title: Hippocampus: Reservation
+description: Book a table at restaurant Hippocampus in Mol-Wezel: Thursday to Saturday from 6.30 pm, or for groups of 10 or more any day, for lunch or dinner.
+-->
+<!-- Breadcrumbs -->
+<section class="breadcrumbs-custom bg-image context-dark" style="background-image: url(/images/Hippocampus/Hippocampus05_1920_456.jpg)">
+<div class="breadcrumbs-custom-inner">
+<div class="container breadcrumbs-custom-container">
+<div class="breadcrumbs-custom-main">
+<h6 class="breadcrumbs-custom-subtitle title-decorated">Hippocampus</h6>
+
+<h1 class="breadcrumbs-custom-title">Reservation</h1>
+</div>
+
+<ul class="breadcrumbs-custom-path">
+	<li><a href="/en/">Home</a></li>
+	<li class="active">Reservation</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="section section-lg bg-gray-100">
+<div class="container">
+<div class="row row-50 justify-content-center">
+<div class="col-lg-10 col-xl-8">
+<h3 class="text-center"><span class="font-weight-bolder">Book a <i class="font-weight-regular">table</i></span></h3>
+
+<p class="text-center">The restaurant is open on <strong>Thursday, Friday and Saturday</strong> from 6.30 pm to 8.30 pm, for 2 to 10 people. <strong>Groups of 10 or more</strong> are welcome every day, for lunch or dinner.</p>
+
+<div class="hp-res-notice">
+<p><strong>Please note:</strong> your reservation is only final once Hippocampus has confirmed it. You will receive a reply as soon as possible.</p>
+
+<p>You can also book by phone on <a href="tel:+3214810808">+32 (0)14 81 08 08</a> or by email to <a href="mailto:chef@hippocampus.be">chef@hippocampus.be</a>.</p>
+</div>
+
+<!-- De regels (dagen, uren, aantal personen, sluitingsdagen) staan in config.json onder "reservations". -->
+<form class="js-reservationform" data-success="/en/reservation/confirmation/" method="post" novalidate>
+<fieldset class="hp-res-type">
+<legend class="form-label-outside">Type of reservation</legend>
+<label><input type="radio" name="Type" value="restaurant" checked /> Restaurant (2 to 10 people)</label>
+<label><input type="radio" name="Type" value="groep" /> Group (10 people or more)</label>
+</fieldset>
+
+<div class="row row-10">
+<div class="col-md-4 js-group-only">
+<div class="form-wrap"><label class="form-label-outside" for="res-moment">Meal</label><select class="form-input" id="res-moment" name="Moment"><option value="diner">Dinner</option><option value="lunch">Lunch</option></select></div>
+</div>
+<div class="w-100 js-group-only"></div>
+<div class="col-md-4">
+<div class="form-wrap"><label class="form-label-outside" for="res-date">Date</label><input class="form-input" required id="res-date" name="Datum" type="date" /></div>
+</div>
+<div class="col-md-4">
+<div class="form-wrap"><label class="form-label-outside" for="res-time">Time</label><select class="form-input" required id="res-time" name="Uur"></select></div>
+</div>
+<div class="col-md-4">
+<div class="form-wrap"><label class="form-label-outside" for="res-persons">Number of people</label><select class="form-input" required id="res-persons" name="Personen"></select></div>
+</div>
+<div class="col-12 hp-res-sep"></div>
+<div class="col-md-6">
+<div class="form-wrap"><label class="form-label-outside" for="res-first">First name</label><input class="form-input" required id="res-first" name="Voornaam" type="text" autocomplete="given-name" /></div>
+</div>
+<div class="col-md-6">
+<div class="form-wrap"><label class="form-label-outside" for="res-last">Last name</label><input class="form-input" required id="res-last" name="Naam" type="text" autocomplete="family-name" /></div>
+</div>
+<div class="col-md-6">
+<div class="form-wrap"><label class="form-label-outside" for="res-email">Email</label><input class="form-input" required id="res-email" name="Email" type="email" autocomplete="email" /></div>
+</div>
+<div class="col-md-6">
+<div class="form-wrap"><label class="form-label-outside" for="res-tel">Phone</label><input class="form-input" required id="res-tel" name="Telefoon" type="tel" autocomplete="tel" /></div>
+</div>
+<div class="col-12">
+<div class="form-wrap"><label class="form-label-outside" for="res-remarks">Remarks (allergies, occasion, …)</label><textarea class="form-input" id="res-remarks" name="Opmerkingen" rows="3"></textarea></div>
+</div>
+</div>
+
+<div class="col-12"><div class="cf-turnstile" data-language="en"></div></div>
+<div class="hp-hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
+<p class="hp-res-privacy">Your details are only used to handle your reservation and are not stored on this website.</p>
+<p class="js-form-status hp-form-status" role="status" aria-live="polite"></p>
+<div class="group group-middle">
+<div><button class="button button-primary button-winona" type="submit">Send request</button></div>
+</div>
+</form>
+</div>
+</div>
+</div>
+</section>

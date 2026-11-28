@@ -61,6 +61,28 @@ Het Turnstile-vakje laadt lokaal wel, maar verzenden lukt alleen vanaf een toege
 
 `build.py` meldt het als een popup of een afbeelding ontbreekt.
 
+## Reservaties
+
+`/reserveren/` (EN `/en/reservation/`, DE `/de/reservierung/`): een aanvraagformulier, geen boekingssysteem.
+De aanvraag gaat als mail naar het ontvangstadres van de Function (`Sites__hippocampus_be__To`), met de klant als
+Reply-To en een onderwerp als *"Hippocampus: Reservatieaanvraag: za 5 dec 2026, 19:30, 4 pers. – Jan Peeters"*.
+De mail is altijd in het Nederlands, ook als de klant de Engelse of Duitse pagina gebruikte (de taal staat erbij).
+Er wordt niets opgeslagen; de klant krijgt geen mail, maar ziet dat de reservatie pas definitief is na bevestiging.
+
+De regels staan in `config.json` onder `reservations`:
+
+| Sleutel | Betekenis |
+|---|---|
+| `maxMonthsAhead` | Hoe ver vooruit (3 maanden). Op de dag zelf reserveren kan nooit. |
+| `restaurant.days` / `group.days` | Toegelaten weekdagen: 0 = zondag … 6 = zaterdag (restaurant: 4, 5, 6). |
+| `restaurant.times`, `group.lunch`, `group.dinner` | Eerste en laatste uur; daartussen per half uur. |
+| `restaurant.persons`, `group.persons` | Minimum en maximum aantal personen (2–10 en 10–60). |
+| `closed` | Gesloten dagen, bv. `["2026-12-24", "2027-01-01"]`. |
+| `extraOpen` | Extra dagen waarop het restaurant (niet de groepen) open is, bv. een zondag met Kerstmis. |
+
+Daarna `python3 build.py` (of gewoon pushen). De controle gebeurt in de browser; de chef bevestigt elke aanvraag
+zelf, dus een aanvraag die er toch doorheen glipt kan geen kwaad.
+
 ## URL's
 
 | NL | EN | DE |
@@ -72,6 +94,8 @@ Het Turnstile-vakje laadt lokaal wel, maar verzenden lukt alleen vanaf een toege
 | `/zeiljacht/` | `/en/yacht/` | `/de/yacht/` |
 | `/contact/` | `/en/contact/` | `/de/contact/` |
 | `/contact/bevestiging/` | `/en/contact/confirmation/` | `/de/contact/confirmation/` |
+| `/reserveren/` | `/en/reservation/` | `/de/reservierung/` |
+| `/reserveren/bevestiging/` | `/en/reservation/confirmation/` | `/de/reservierung/bestaetigung/` |
 
 Oude URL's blijven werken: `/E/…` en `/D/…` geven een 301 naar `/en/…` en `/de/…`, `/Default.aspx` naar `/`.
 `/Restaurant/`, `/Hotel/` en `/Contact/` (met hoofdletter) tonen dezelfde pagina. Elke pagina heeft

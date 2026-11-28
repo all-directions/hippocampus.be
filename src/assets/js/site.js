@@ -192,31 +192,33 @@
   /* ---------- Jaartal in de footer ---------- */
   document.querySelectorAll('.copyright-year').forEach(function (s) { s.textContent = new Date().getFullYear(); });
 
-  /* ---------- Contactformulier ---------- */
+  /* ---------- Formulieren (contact en reservatie) ---------- */
   var endpointMeta = document.querySelector('meta[name="contactform-endpoint"]');
-  document.querySelectorAll('form.js-contactform').forEach(function (form) {
+  var siteName = (document.querySelector('meta[name="contactform-site"]') || {}).content || location.hostname.replace(/^www\./, '');
+
+  // Verstuurt een formulier naar de Function. collect() geeft { fields, subject } terug,
+  // of gooit een fout met een melding voor de bezoeker.
+  function bindForm(form, collect) {
     var status = form.querySelector('.js-form-status');
     var button = form.querySelector('button[type="submit"]');
     function say(msg, ok) { if (status) { status.textContent = msg; status.className = 'js-form-status hp-form-status ' + (ok ? 'is-ok' : 'is-error'); } }
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      if (!form.checkValidity()) { say(T.invalid); form.reportValidity && form.reportValidity(); return; }
+      var extra;
+      try { extra = collect(); } catch (err) { say(err.message); return; }
+      if (!form.checkValidity()) { say(T.invalid); if (form.reportValidity) form.reportValidity(); return; }
       var data = new FormData(form);
       if (!data.get('cf-turnstile-response')) { say(T.captcha); return; }
       var payload = {
-        site: (document.querySelector('meta[name="contactform-site"]') || {}).content || location.hostname.replace(/^www\./, ''),
+        site: siteName,
         lang: LANG,
         page: location.pathname,
         turnstileToken: data.get('cf-turnstile-response'),
         website: data.get('website') || '',
-        fields: {}
+        fields: extra.fields
       };
-      form.querySelectorAll('input[name], textarea[name], select[name]').forEach(function (el) {
-        if (el.name === 'website' || el.name.indexOf('cf-') === 0 || el.type === 'hidden') return;
-        var label = form.querySelector('label[for="' + el.id + '"]');
-        payload.fields[el.name] = { label: label ? label.textContent.trim() : el.name, value: el.value };
-      });
+      if (extra.subject) payload.subject = extra.subject;
       button.disabled = true;
       say(T.sending, true);
       fetch(endpointMeta.content, {
@@ -232,6 +234,124 @@
         button.disabled = false;
         if (window.turnstile) window.turnstile.reset();
       });
+    });
+  }
+
+  // Contactformulier: alle velden met hun label.
+  document.querySelectorAll('form.js-contactform').forEach(function (form) {
+    bindForm(form, function () {
+      var fields = {};
+      form.querySelectorAll('input[name], textarea[name], select[name]').forEach(function (el) {
+        if (el.name === 'website' || el.name.indexOf('cf-') === 0 || el.type === 'hidden') return;
+        var label = form.querySelector('label[for="' + el.id + '"]');
+        fields[el.name] = { label: label ? label.textContent.trim() : el.name, value: el.value };
+      });
+      return { fields: fields };
+    });
+  });
+
+  /* ---------- Reservatieformulier ---------- */
+  var R = {
+    nl: { day: 'Het restaurant is open op donderdag, vrijdag en zaterdag. Kies een van die dagen, of reserveer als groep (vanaf 10 personen).',
+          closed: 'Hippocampus is gesloten op deze dag. Kies een andere datum.',
+          range: 'Kies een datum vanaf morgen en ten hoogste 3 maanden vooruit.', pers: 'personen' },
+    en: { day: 'The restaurant is open on Thursday, Friday and Saturday. Please choose one of those days, or book as a group (10 people or more).',
+          closed: 'Hippocampus is closed on this day. Please choose another date.',
+          range: 'Please choose a date from tomorrow up to 3 months ahead.', pers: 'people' },
+    de: { day: 'Das Restaurant ist donnerstags, freitags und samstags geöffnet. Bitte wählen Sie einen dieser Tage oder reservieren Sie als Gruppe (ab 10 Personen).',
+          closed: 'Hippocampus ist an diesem Tag geschlossen. Bitte wählen Sie ein anderes Datum.',
+          range: 'Bitte wählen Sie ein Datum ab morgen und höchstens 3 Monate im Voraus.', pers: 'Personen' }
+  }[LANG] || {};
+  var NL_DAYS = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'];
+  var NL_DAYS_SHORT = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
+  var NL_MONTHS = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+  var LANG_NL = { nl: 'Nederlands', en: 'Engels', de: 'Duits' };
+
+  function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function parseIso(v) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
+  function slots(from, to) {
+    var out = [], t = from.split(':'), e = to.split(':'), m = +t[0] * 60 + +t[1], end = +e[0] * 60 + +e[1];
+    for (; m <= end; m += 30) out.push(('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2));
+    return out;
+  }
+  function fill(select, values, labelFn) {
+    var keep = select.value;
+    select.innerHTML = '';
+    values.forEach(function (v) {
+      var o = document.createElement('option');
+      o.value = v; o.textContent = labelFn ? labelFn(v) : v;
+      select.appendChild(o);
+    });
+    if (values.indexOf(keep) >= 0) select.value = keep;
+  }
+
+  document.querySelectorAll('form.js-reservationform').forEach(function (form) {
+    var rules = JSON.parse(form.getAttribute('data-rules'));
+    var date = form.querySelector('[name="Datum"]');
+    var time = form.querySelector('[name="Uur"]');
+    var persons = form.querySelector('[name="Personen"]');
+    var moment = form.querySelector('[name="Moment"]');
+    var groupOnly = form.querySelectorAll('.js-group-only');
+
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var min = new Date(today); min.setDate(min.getDate() + 1);                       // niet op de dag zelf
+    var max = new Date(today); max.setMonth(max.getMonth() + rules.maxMonthsAhead);
+    date.min = iso(min); date.max = iso(max);
+
+    function type() { return (form.querySelector('[name="Type"]:checked') || {}).value || 'restaurant'; }
+    function rule() { return type() === 'groep' ? rules.group : rules.restaurant; }
+
+    function update() {
+      var g = type() === 'groep', r = rule();
+      groupOnly.forEach(function (el) { el.hidden = !g; });
+      var t = g ? (moment.value === 'lunch' ? r.lunch : r.dinner) : r.times;
+      fill(time, slots(t.from, t.to));
+      var n = [];
+      for (var i = r.persons.min; i <= r.persons.max; i++) n.push(String(i));
+      fill(persons, n, function (v) { return v + ' ' + R.pers; });
+      checkDate();
+    }
+
+    function checkDate() {
+      var d = parseIso(date.value), msg = '';
+      if (d) {
+        var v = iso(d);
+        if (d < min || d > max) msg = R.range;
+        else if ((rules.closed || []).indexOf(v) >= 0) msg = R.closed;
+        else if (rule().days.indexOf(d.getDay()) < 0 && (rules.extraOpen || []).indexOf(v) < 0) msg = R.day;
+      }
+      date.setCustomValidity(msg);
+      return msg;
+    }
+
+    form.querySelectorAll('[name="Type"]').forEach(function (el) { el.addEventListener('change', update); });
+    moment.addEventListener('change', update);
+    date.addEventListener('change', function () { if (checkDate()) date.reportValidity(); });
+    update();
+
+    bindForm(form, function () {
+      var msg = checkDate();
+      if (msg) throw new Error(msg);
+      var g = type() === 'groep', d = parseIso(date.value);
+      var dateNl = d ? NL_DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + NL_MONTHS[d.getMonth()] + ' ' + d.getFullYear() : '';
+      var val = function (n) { var el = form.querySelector('[name="' + n + '"]'); return el ? el.value.trim() : ''; };
+      // De mail gaat naar Hippocampus, dus labels en waarden in het Nederlands, ongeacht de taal van de pagina.
+      var fields = {
+        Type: { label: 'Soort', value: g ? 'Groep (vanaf 10 personen)' : 'Restaurant' },
+        Datum: { label: 'Datum', value: dateNl },
+        Uur: { label: 'Uur', value: (g ? (moment.value === 'lunch' ? 'Lunch, ' : 'Diner, ') : '') + val('Uur') },
+        Personen: { label: 'Aantal personen', value: val('Personen') },
+        Voornaam: { label: 'Voornaam', value: val('Voornaam') },
+        Naam: { label: 'Naam', value: val('Naam') },
+        Email: { label: 'E-mail', value: val('Email') },
+        Telefoon: { label: 'Telefoon', value: val('Telefoon') },
+        Opmerkingen: { label: 'Opmerkingen', value: val('Opmerkingen') },
+        Taal: { label: 'Taal van de klant', value: LANG_NL[LANG] || LANG }
+      };
+      var subject = 'Reservatieaanvraag: ' + (d ? NL_DAYS_SHORT[d.getDay()] + ' ' + d.getDate() + ' ' + NL_MONTHS[d.getMonth()].slice(0, 3) + ' ' + d.getFullYear() : '') +
+        ', ' + (g ? moment.value + ' ' : '') + val('Uur') + ', ' + val('Personen') + ' pers.' + (g ? ' (groep)' : '') +
+        ' – ' + val('Voornaam') + ' ' + val('Naam');
+      return { fields: fields, subject: subject };
     });
   });
 })();
