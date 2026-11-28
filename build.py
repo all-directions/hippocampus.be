@@ -147,7 +147,7 @@ def page(lang, key, title, desc, body, robots=None, canonical=True):
         turnstile = '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>\n'
     og_img = BASE + "/images/Hippocampus/Hippocampus01.jpg"
     return """<!DOCTYPE html>
-<html class="wide" lang="{lang}">
+<html class="wide wow-animation" lang="{lang}">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -160,6 +160,7 @@ def page(lang, key, title, desc, body, robots=None, canonical=True):
 {ogurl}<meta property="og:image" content="{og_img}" />
 <meta property="og:locale" content="{locale}" />
 {endpoint}<link rel="icon" href="/favicon.ico" />
+<noscript><style>.preloader{{display:none}}.wow{{visibility:visible!important}}</style></noscript>
 <link rel="stylesheet" href="/assets/css/webfonts.css" />
 <link rel="stylesheet" href="/css/bootstrap.css" />
 <link rel="stylesheet" href="/css/fonts.css" />
@@ -169,6 +170,10 @@ def page(lang, key, title, desc, body, robots=None, canonical=True):
 <link rel="stylesheet" href="/assets/css/site.css" />
 </head>
 <body>
+<div class="preloader" aria-hidden="true">
+<div class="preloader-logo"><img src="/images/logo-default-165x38.png" alt="" width="165" height="38" /></div>
+<div class="preloader-body"><div id="loadingProgressG"><div class="loadingProgressG" id="loadingProgressG_1"></div></div></div>
+</div>
 <div class="page">
 {header}
 <main>

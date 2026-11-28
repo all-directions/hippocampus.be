@@ -74,6 +74,8 @@
       var section = list.closest('section');
       section.querySelectorAll('.isotope-item').forEach(function (it) {
         it.hidden = !(f === '*' || it.getAttribute('data-filter') === f);
+        it.classList.remove('hp-reveal');
+        if (!it.hidden) { void it.offsetWidth; it.classList.add('hp-reveal'); }  // animatie opnieuw starten
       });
       list.classList.remove('active');
       initLightboxes();
@@ -130,6 +132,62 @@
       v.appendChild(f);
     });
   });
+
+  /* ---------- Pagina-effecten (vervangen de preloader, WOW.js, Winona en UItoTop van de oude template) ---------- */
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // De oude template toonde de animaties alleen op desktop (WOW: mobile: false).
+  var isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+
+  // Preloader: gaat open zodra de pagina geladen is (met een vangnet voor trage afbeeldingen).
+  var preloader = document.querySelector('.preloader');
+  function preloaderDone() { if (preloader) preloader.classList.add('loaded'); }
+  if (document.readyState === 'complete') preloaderDone();
+  else window.addEventListener('load', preloaderDone);
+  setTimeout(preloaderDone, 3000);
+  // Terug naar een pagina via de knop "vorige" (bfcache): preloader niet opnieuw tonen.
+  window.addEventListener('pageshow', function (e) { if (e.persisted) preloaderDone(); });
+
+  // Elementen met class "wow" schuiven/faden in zodra ze in beeld komen.
+  var wows = document.querySelectorAll('.wow');
+  if (wows.length && document.documentElement.classList.contains('wow-animation') &&
+      !isMobile && !reduceMotion && 'IntersectionObserver' in window) {
+    document.documentElement.classList.add('hp-wow');
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var el = en.target;
+        var delay = el.getAttribute('data-wow-delay');
+        if (delay) el.style.animationDelay = delay;
+        el.classList.add('animated');
+        io.unobserve(el);
+      });
+    }, { rootMargin: '0px 0px -40px 0px' });
+    // Zoals de oude template: pas starten nadat de preloader open is.
+    setTimeout(function () { wows.forEach(function (el) { io.observe(el); }); }, 500);
+  }
+
+  // Winona-knoppen: tekst schuift bij hover omhoog en een kopie schuift in.
+  document.querySelectorAll('.button-winona').forEach(function (btn) {
+    if (btn.querySelector('.content-original')) return;
+    var inner = btn.innerHTML;
+    btn.innerHTML = '<span class="content-original">' + inner + '</span><span class="content-dubbed" aria-hidden="true">' + inner + '</span>';
+  });
+
+  // Knop "naar boven" (alleen desktop, zoals voorheen).
+  if (!isMobile) {
+    var toTop = document.createElement('a');
+    toTop.className = 'ui-to-top';
+    toTop.href = '#';
+    toTop.setAttribute('aria-label', { nl: 'Naar boven', en: 'Back to top', de: 'Nach oben' }[LANG] || 'Naar boven');
+    toTop.addEventListener('click', function (e) {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
+    document.body.appendChild(toTop);
+    var onScroll = function () { toTop.classList.toggle('active', window.pageYOffset > 300); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
 
   /* ---------- Jaartal in de footer ---------- */
   document.querySelectorAll('.copyright-year').forEach(function (s) { s.textContent = new Date().getFullYear(); });

@@ -54,3 +54,41 @@ dialog.hp-dialog::backdrop { background: rgba(0, 0, 0, .6); }
 .hp-form-status { margin-top: 15px; min-height: 1.5em; }
 .hp-form-status.is-error { color: #b00020; }
 .hp-form-status.is-ok { color: #2e7d32; }
+
+/* Taalvlaggen in de menubalk (zoals op de oude site) */
+.hp-lang img { display: inline-block; vertical-align: middle; padding-bottom: 6px; }
+.hp-lang + .hp-lang { padding-left: 12px; }
+
+/* WOW-animaties: elementen zijn verborgen tot ze in beeld komen (alleen als JavaScript draait) */
+html.hp-wow .wow:not(.animated) { visibility: hidden; }
+
+/* Galerijfilter: getoonde foto's komen zacht in beeld */
+.isotope-item.hp-reveal { animation: fadeIn .45s ease both; }
+
+/* Naar boven-knop */
+.ui-to-top { transform: translate3d(0, 100px, 0); transition: transform .3s ease, background .3s ease; }
+.ui-to-top.active { transform: translate3d(0, 0, 0); }
+
+/* Menu-popups (content/<taal>/popups/*.html, class "hp-menu") */
+.hp-menu { max-width: 560px; margin: 0 auto; text-align: center; color: #151515; }
+.hp-menu h1 { font-size: 30px; line-height: 1.2; margin-bottom: 8px; }
+.hp-menu-intro { font-family: 'Old Standard TT', serif; font-style: italic; font-size: 18px; color: #74757f; margin-top: 8px; }
+.hp-menu-note { font-size: 14px; color: #74757f; margin-top: 10px; }
+.hp-menu-note::before { content: ''; display: block; width: 40px; height: 1px; background: #c19b76; margin: 14px auto; }
+.hp-courses { list-style: none; padding: 0; margin: 26px 0 0; counter-reset: none; }
+.hp-courses li { font-size: 16px; line-height: 1.6; margin: 0; }
+.hp-courses li + li::before { content: '~'; display: block; color: #c19b76; font-size: 18px; line-height: 1; margin: 14px 0; }
+.hp-courses sup { color: #74757f; font-size: 11px; }
+.hp-course-extra { font-style: italic; color: #74757f; }
+.hp-extra-price { white-space: nowrap; font-style: normal; color: #151515; margin-left: 4px; }
+.hp-prices { list-style: none; padding: 0; margin: 28px auto 0; max-width: 420px; text-align: left; }
+.hp-prices li { display: flex; align-items: baseline; gap: 8px; padding: 6px 0; margin: 0; }
+.hp-prices li span:first-child { flex: 1; display: flex; align-items: baseline; }
+.hp-prices li span:first-child::after { content: ''; flex: 1; border-bottom: 1px dotted #c5c6cc; margin-left: 8px; transform: translateY(-4px); }
+.hp-prices li span:last-child { white-space: nowrap; font-weight: 600; }
+.hp-carte { max-width: 100%; }
+@media (max-width: 575px) {
+  .hp-dialog-body { padding: 36px 18px 6px; }
+  .hp-menu h1 { font-size: 24px; }
+  .hp-prices li span:first-child::after { display: none; }
+}
