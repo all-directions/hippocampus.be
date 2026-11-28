@@ -8,7 +8,7 @@ Gebruik:
 Pas nooit iets rechtstreeks aan in site/: alles wordt bij elke build opnieuw aangemaakt.
 Alleen Python 3, geen extra packages.
 """
-import argparse, html, json, re, shutil, sys
+import argparse, hashlib, html, json, re, shutil, sys
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -62,6 +62,16 @@ def read_content(path):
                 meta[k.strip()] = v.strip()
         text = text[m.end():]
     return meta, text
+
+
+def asset(path):
+    """URL met een versie-hash, zodat browsers na een wijziging de nieuwe CSS/JS ophalen
+    (de bestanden worden een week in de cache bewaard)."""
+    rel = path.lstrip("/")
+    f = (SRC / rel) if rel.startswith("assets/") else (STATIC / rel)   # /assets/... komt uit src/assets
+    if not f.exists():
+        return path
+    return "%s?v=%s" % (path, hashlib.sha256(f.read_bytes()).hexdigest()[:10])
 
 
 def partial(name):
@@ -161,13 +171,13 @@ def page(lang, key, title, desc, body, robots=None, canonical=True):
 <meta property="og:locale" content="{locale}" />
 {endpoint}<link rel="icon" href="/favicon.ico" />
 <noscript><style>.preloader{{display:none}}.wow{{visibility:visible!important}}</style></noscript>
-<link rel="stylesheet" href="/assets/css/webfonts.css" />
-<link rel="stylesheet" href="/css/bootstrap.css" />
-<link rel="stylesheet" href="/css/fonts.css" />
-<link rel="stylesheet" href="/css/style.css" />
-<link rel="stylesheet" href="/css/AD.css" />
-<link rel="stylesheet" href="/assets/vendor/glightbox/glightbox.min.css" />
-<link rel="stylesheet" href="/assets/css/site.css" />
+<link rel="stylesheet" href="{a_assets_css_webfonts_css}" />
+<link rel="stylesheet" href="{a_css_bootstrap_css}" />
+<link rel="stylesheet" href="{a_css_fonts_css}" />
+<link rel="stylesheet" href="{a_css_style_css}" />
+<link rel="stylesheet" href="{a_css_AD_css}" />
+<link rel="stylesheet" href="{a_assets_vendor_glightbox_glightbox_min_css}" />
+<link rel="stylesheet" href="{a_assets_css_site_css}" />
 </head>
 <body>
 <div class="preloader" aria-hidden="true">
@@ -182,11 +192,15 @@ def page(lang, key, title, desc, body, robots=None, canonical=True):
 {footer}
 </div>
 {popups}
-<script src="/assets/vendor/glightbox/glightbox.min.js"></script>
-<script src="/assets/js/site.js"></script>
+<script src="{a_assets_vendor_glightbox_glightbox_min_js}"></script>
+<script src="{a_assets_js_site_js}"></script>
 {turnstile}</body>
 </html>
 """.format(
+        **{"a_" + p.strip("/").replace("/", "_").replace(".", "_").replace("-", "_"): asset(p) for p in (
+            "/assets/css/webfonts.css", "/css/bootstrap.css", "/css/fonts.css", "/css/style.css", "/css/AD.css",
+            "/assets/vendor/glightbox/glightbox.min.css", "/assets/css/site.css",
+            "/assets/vendor/glightbox/glightbox.min.js", "/assets/js/site.js")},
         lang=lang, title=esc(title), desc=esc(desc), alt=alt, og_img=og_img,
         robots='<meta name="robots" content="%s" />\n' % robots if robots else "",
         ogurl='<meta property="og:url" content="%s%s" />\n' % (BASE, url) if url else "",
