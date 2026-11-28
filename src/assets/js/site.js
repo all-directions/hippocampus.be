@@ -301,14 +301,17 @@
     function type() { return (form.querySelector('[name="Type"]:checked') || {}).value || 'restaurant'; }
     function rule() { return type() === 'groep' ? rules.group : rules.restaurant; }
 
+    var lastType = null;
     function update() {
       var g = type() === 'groep', r = rule();
+      var typeChanged = lastType !== type(); lastType = type();
       groupOnly.forEach(function (el) { el.hidden = !g; });
       var t = g ? (moment.value === 'lunch' ? r.lunch : r.dinner) : r.times;
       fill(time, slots(t.from, t.to));
       var n = [];
       for (var i = r.persons.min; i <= r.persons.max; i++) n.push(String(i));
       fill(persons, n, function (v) { return v + ' ' + R.pers; });
+      if (typeChanged) persons.value = n[0];                                         // nieuwe soort: begin bij het minimum
       checkDate();
     }
 
@@ -326,7 +329,10 @@
 
     form.querySelectorAll('[name="Type"]').forEach(function (el) { el.addEventListener('change', update); });
     moment.addEventListener('change', update);
-    date.addEventListener('change', function () { if (checkDate()) date.reportValidity(); });
+    // Tijdens het typen alleen controleren; de melding pas tonen als het veld verlaten wordt.
+    date.addEventListener('input', checkDate);
+    date.addEventListener('change', checkDate);
+    date.addEventListener('blur', function () { if (date.value && !date.checkValidity()) date.reportValidity(); });
     update();
 
     bindForm(form, function () {
