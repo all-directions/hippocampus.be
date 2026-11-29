@@ -107,3 +107,30 @@ html.hp-wow .wow:not(.animated) { visibility: hidden; }
 .hp-res-privacy { font-size: 13px; color: #74757f; margin-top: 14px; }
 .hp-res-sep { height: 1px; background: #e1e1e6; margin: 18px 15px 4px; padding: 0; max-width: calc(100% - 30px); }
 .js-reservationform .form-label-outside { white-space: nowrap; max-width: none; }
+
+/* Reserveerknop in de kopbalk, links van het telefoonnummer */
+.list-inline-bordered > .hp-res-li { padding-right: 6px; }
+.rd-navbar .hp-res-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 18px; border-radius: 4px;
+  background: #c19b76; border: 2px solid #c19b76; color: #fff;
+  font-size: 13px; font-weight: 500; line-height: 1.2; letter-spacing: .08em; text-transform: uppercase;
+  white-space: nowrap; transition: background-color .2s, border-color .2s, color .2s;
+}
+.rd-navbar .hp-res-btn .mdi { font-size: 17px; line-height: 1; color: inherit; }
+.rd-navbar .hp-res-btn:hover, .rd-navbar .hp-res-btn:focus-visible { background: #fff; border-color: #fff; color: #151515; }
+.rd-navbar .hp-res-btn[aria-current] { background: transparent; color: #c19b76; }
+@media (max-width: 575.98px) {
+  .list-inline-bordered > .hp-res-li { padding-right: 0; }
+  .rd-navbar .hp-res-btn { padding: 6px 11px; font-size: 11px; letter-spacing: .05em; gap: 5px; }
+  .rd-navbar .hp-res-btn .mdi { font-size: 15px; }
+}
+
+/* Twee knoppen naast elkaar (home): even breed, op één lijn, onder elkaar op smalle schermen */
+.hp-buttons-wrap { text-align: center; }
+.button-outer.hp-buttons { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 20px; }
+.button-outer.hp-buttons > .button { margin: 0; display: flex; align-items: center; justify-content: center; border-width: 2px; border-radius: 4px; }
+@media (max-width: 767.98px) {
+  .button-outer.hp-buttons { grid-auto-flow: row; gap: 16px; width: 100%; max-width: 340px; }
+  .button-outer.hp-buttons > .button { padding-left: 20px; padding-right: 20px; }
+}

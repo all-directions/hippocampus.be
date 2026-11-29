@@ -100,6 +100,7 @@ def header(lang, key):
     url = PAGES[key][lang][1]
     h = h.replace('<li class="rd-nav-item"><a class="rd-nav-link" href="%s">' % url,
                   '<li class="rd-nav-item active"><a class="rd-nav-link" href="%s" aria-current="page">' % url, 1)
+    h = h.replace('<a class="hp-res-btn" href="%s">' % url, '<a class="hp-res-btn" href="%s" aria-current="page">' % url, 1)
     h = h.replace('<button class="rd-navbar-toggle"', '<button class="rd-navbar-toggle" type="button" aria-label="Menu"', 1)
     return h
 
