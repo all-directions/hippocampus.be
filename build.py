@@ -178,7 +178,7 @@ def page(lang, key, title, desc, body, robots=None, canonical=True):
 {ogurl}<meta property="og:image" content="{og_img}" />
 <meta property="og:locale" content="{locale}" />
 {endpoint}<link rel="icon" href="/favicon.ico" />
-<noscript><style>.preloader{{display:none}}.wow{{visibility:visible!important}}</style></noscript>
+<noscript><style>.preloader{{display:none}}</style></noscript>
 <link rel="stylesheet" href="{a_assets_css_webfonts_css}" />
 <link rel="stylesheet" href="{a_css_bootstrap_css}" />
 <link rel="stylesheet" href="{a_css_fonts_css}" />

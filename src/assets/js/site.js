@@ -147,44 +147,7 @@
   // Terug naar een pagina via de knop "vorige" (bfcache): preloader niet opnieuw tonen.
   window.addEventListener('pageshow', function (e) { if (e.persisted) preloaderDone(); });
 
-  // Elementen met class "wow" schuiven/faden in zodra ze in beeld komen.
-  var wows = document.querySelectorAll('.wow');
-  if (wows.length && document.documentElement.classList.contains('wow-animation') &&
-      !isMobile && !reduceMotion && 'IntersectionObserver' in window) {
-    document.documentElement.classList.add('hp-wow');
-    function reveal(el) {
-      if (el.classList.contains('animated')) return;
-      var delay = el.getAttribute('data-wow-delay');
-      if (delay) el.style.animationDelay = delay;
-      el.classList.add('animated');
-      io.unobserve(el);
-    }
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { if (en.isIntersecting) reveal(en.target); });
-    });
-    // Vangnet: elk element dat (deels) in beeld staat, wordt getoond, ook als de observer een melding mist
-    // (bv. wanneer afbeeldingen boven het element pas later laden en de pagina verschuift).
-    var pending = false;
-    function sweep() {
-      pending = false;
-      var vh = window.innerHeight;
-      wows.forEach(function (el) {
-        if (el.classList.contains('animated')) return;
-        var r = el.getBoundingClientRect();
-        if (r.top < vh && r.bottom > 0) reveal(el);
-      });
-    }
-    function schedule() { if (!pending) { pending = true; requestAnimationFrame(sweep); } }
-    // Zoals de oude template: pas starten nadat de preloader open is.
-    setTimeout(function () {
-      wows.forEach(function (el) { io.observe(el); });
-      sweep();
-      window.addEventListener('scroll', schedule, { passive: true });
-      window.addEventListener('resize', schedule);
-      window.addEventListener('load', schedule);
-      document.addEventListener('load', schedule, true);   // elke afbeelding die laadt
-    }, 500);
-  }
+  // De in-scroll-animaties van blokken (WOW) zijn bewust verwijderd: alles staat meteen zichtbaar op de pagina.
 
   // Winona-knoppen: tekst schuift bij hover omhoog en een kopie schuift in.
   document.querySelectorAll('.button-winona').forEach(function (btn) {
