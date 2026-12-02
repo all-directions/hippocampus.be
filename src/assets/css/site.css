@@ -60,7 +60,6 @@ dialog.hp-dialog::backdrop { background: rgba(0, 0, 0, .6); }
 .hp-lang + .hp-lang { padding-left: 12px; }
 
 /* WOW-animaties: elementen zijn verborgen tot ze in beeld komen (alleen als JavaScript draait) */
-html.hp-wow .wow:not(.animated) { visibility: hidden; }
 
 /* Galerijfilter: getoonde foto's komen zacht in beeld */
 .isotope-item.hp-reveal { animation: fadeIn .45s ease both; }

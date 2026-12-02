@@ -147,24 +147,7 @@
   // Terug naar een pagina via de knop "vorige" (bfcache): preloader niet opnieuw tonen.
   window.addEventListener('pageshow', function (e) { if (e.persisted) preloaderDone(); });
 
-  // Elementen met class "wow" schuiven/faden in zodra ze in beeld komen.
-  var wows = document.querySelectorAll('.wow');
-  if (wows.length && document.documentElement.classList.contains('wow-animation') &&
-      !isMobile && !reduceMotion && 'IntersectionObserver' in window) {
-    document.documentElement.classList.add('hp-wow');
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        var el = en.target;
-        var delay = el.getAttribute('data-wow-delay');
-        if (delay) el.style.animationDelay = delay;
-        el.classList.add('animated');
-        io.unobserve(el);
-      });
-    }, { rootMargin: '0px 0px -40px 0px' });
-    // Zoals de oude template: pas starten nadat de preloader open is.
-    setTimeout(function () { wows.forEach(function (el) { io.observe(el); }); }, 500);
-  }
+  // De in-scroll-animaties van blokken (WOW) zijn bewust verwijderd: alles staat meteen zichtbaar op de pagina.
 
   // Winona-knoppen: tekst schuift bij hover omhoog en een kopie schuift in.
   document.querySelectorAll('.button-winona').forEach(function (btn) {
