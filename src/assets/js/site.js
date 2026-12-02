@@ -152,18 +152,38 @@
   if (wows.length && document.documentElement.classList.contains('wow-animation') &&
       !isMobile && !reduceMotion && 'IntersectionObserver' in window) {
     document.documentElement.classList.add('hp-wow');
+    function reveal(el) {
+      if (el.classList.contains('animated')) return;
+      var delay = el.getAttribute('data-wow-delay');
+      if (delay) el.style.animationDelay = delay;
+      el.classList.add('animated');
+      io.unobserve(el);
+    }
     var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        var el = en.target;
-        var delay = el.getAttribute('data-wow-delay');
-        if (delay) el.style.animationDelay = delay;
-        el.classList.add('animated');
-        io.unobserve(el);
+      entries.forEach(function (en) { if (en.isIntersecting) reveal(en.target); });
+    });
+    // Vangnet: elk element dat (deels) in beeld staat, wordt getoond, ook als de observer een melding mist
+    // (bv. wanneer afbeeldingen boven het element pas later laden en de pagina verschuift).
+    var pending = false;
+    function sweep() {
+      pending = false;
+      var vh = window.innerHeight;
+      wows.forEach(function (el) {
+        if (el.classList.contains('animated')) return;
+        var r = el.getBoundingClientRect();
+        if (r.top < vh && r.bottom > 0) reveal(el);
       });
-    }, { rootMargin: '0px 0px -40px 0px' });
+    }
+    function schedule() { if (!pending) { pending = true; requestAnimationFrame(sweep); } }
     // Zoals de oude template: pas starten nadat de preloader open is.
-    setTimeout(function () { wows.forEach(function (el) { io.observe(el); }); }, 500);
+    setTimeout(function () {
+      wows.forEach(function (el) { io.observe(el); });
+      sweep();
+      window.addEventListener('scroll', schedule, { passive: true });
+      window.addEventListener('resize', schedule);
+      window.addEventListener('load', schedule);
+      document.addEventListener('load', schedule, true);   // elke afbeelding die laadt
+    }, 500);
   }
 
   // Winona-knoppen: tekst schuift bij hover omhoog en een kopie schuift in.
