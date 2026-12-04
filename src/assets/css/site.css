@@ -112,13 +112,12 @@ dialog.hp-dialog::backdrop { background: rgba(0, 0, 0, .6); }
 .rd-navbar .hp-res-btn {
   display: inline-flex; align-items: center; gap: 7px;
   padding: 8px 18px; border-radius: 4px;
-  background: #c19b76; border: 2px solid #c19b76; color: #fff;
+  background: darkred; border: 2px solid #fff; color: #fff;
   font-size: 13px; font-weight: 500; line-height: 1.2; letter-spacing: .08em; text-transform: uppercase;
   white-space: nowrap; transition: background-color .2s, border-color .2s, color .2s;
 }
 .rd-navbar .hp-res-btn .mdi { font-size: 17px; line-height: 1; color: inherit; }
-.rd-navbar .hp-res-btn:hover, .rd-navbar .hp-res-btn:focus-visible { background: #fff; border-color: #fff; color: #151515; }
-.rd-navbar .hp-res-btn[aria-current] { background: transparent; color: #c19b76; }
+.rd-navbar .hp-res-btn:hover, .rd-navbar .hp-res-btn:focus-visible { background: #fff; border-color: #fff; color: darkred; }
 @media (max-width: 575.98px) {
   .list-inline-bordered > .hp-res-li { padding-right: 0; }
   .rd-navbar .hp-res-btn { padding: 6px 11px; font-size: 11px; letter-spacing: .05em; gap: 5px; }
